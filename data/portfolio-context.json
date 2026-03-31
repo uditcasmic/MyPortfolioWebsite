@@ -1,0 +1,152 @@
+{
+  "identity": {
+    "name": "Udit Kumar",
+    "headline": "SDET-1 | QA Automation Engineer | Full Stack Foundation",
+    "primary_focus": "QA automation, software quality engineering, API testing, and CI/CD-driven release confidence"
+  },
+  "overview": {
+    "years_experience": "2+",
+    "short_intro": "Udit Kumar is a Software Development Engineer in Test focused on building automation systems that make releases faster, safer, and easier to trust.",
+    "professional_summary": "He has hands-on experience in UI automation, API testing, CI/CD integration, cross-browser quality engineering, and scalable test framework design.",
+    "current_role": "SDET-1 at Bug Hunters Pvt. Ltd.",
+    "open_to": [
+      "SDET roles",
+      "QA Automation roles",
+      "Quality Engineering opportunities",
+      "portfolio reviews",
+      "interviews"
+    ]
+  },
+  "experience": [
+    {
+      "role": "SDET-1",
+      "company": "Bug Hunters Pvt. Ltd.",
+      "location": "Faridabad",
+      "period": "June 2024 to Present",
+      "summary": "Built scalable automation frameworks, automated 2,000+ smoke and regression cases, introduced cross-browser execution with BrowserStack and Playwright, and collaborated across DevOps, product, and engineering teams in agile delivery.",
+      "highlights": [
+        "Designed and implemented automation frameworks from scratch using Playwright, Selenium WebDriver, Cypress, and Appium",
+        "Automated UI and regression coverage for web and mobile testing",
+        "Integrated automated test suites into CI/CD pipelines using CircleCI, Bitbucket, and Jenkins",
+        "Validated APIs with REST Assured, Postman, and Swagger"
+      ]
+    },
+    {
+      "role": "Full Stack Web Developer Intern",
+      "company": "Attah Info Media Pvt. Ltd.",
+      "location": "Gurugram",
+      "period": "June 2023 to August 2023",
+      "summary": "Developed responsive front-end interfaces, integrated backend services with MongoDB, and delivered UI/UX-aligned product experiences for client-facing web applications.",
+      "highlights": [
+        "Built responsive interfaces with HTML, CSS, JavaScript, and React",
+        "Worked with MongoDB-backed services",
+        "Improved user engagement and application performance through practical frontend delivery"
+      ]
+    }
+  ],
+  "impact_highlights": [
+    "Increased regression coverage by 40%",
+    "Reduced manual QA effort by 60%",
+    "Helped reduce release time by 20%",
+    "Improved user engagement by 20%",
+    "Improved application performance by 25%"
+  ],
+  "skills": {
+    "automation_and_testing": [
+      "Selenium WebDriver",
+      "Playwright",
+      "Cypress",
+      "Appium",
+      "WebdriverIO",
+      "Regression Testing",
+      "Smoke Testing",
+      "Cross-Browser Testing"
+    ],
+    "frameworks_and_practices": [
+      "TestNG",
+      "Mocha",
+      "Chai",
+      "Jest",
+      "POM",
+      "BDD",
+      "Cucumber",
+      "Serenity"
+    ],
+    "api_ci_cd_and_platforms": [
+      "REST Assured",
+      "Postman",
+      "Swagger",
+      "Jenkins",
+      "CircleCI",
+      "Bitbucket",
+      "GitLab",
+      "BrowserStack",
+      "Sauce Labs"
+    ],
+    "languages_and_foundations": [
+      "Java",
+      "JavaScript",
+      "TypeScript",
+      "Python",
+      "SQL",
+      "MongoDB",
+      "MySQL",
+      "AWS",
+      "Firebase",
+      "React"
+    ]
+  },
+  "education": {
+    "degree": "Bachelor of Computer Applications",
+    "institution": "Manav Rachna International Institute of Research and Studies",
+    "period": "2021 to 2024",
+    "cgpa": "7.6/10",
+    "coursework": [
+      "Object-Oriented Programming",
+      "Databases and SQL",
+      "Data Structures and Algorithms",
+      "Artificial Intelligence and Machine Learning",
+      "Operating Systems and Computer Networks",
+      "Big Data and Web App Development"
+    ]
+  },
+  "professional_strengths": [
+    "Automation framework design and maintenance",
+    "API validation and endpoint reliability testing",
+    "CI/CD integration and release quality ownership",
+    "Cross-browser, mobile, and parallel execution testing",
+    "Agile collaboration, defect tracking, and test planning",
+    "Hands-on experience across QA and full stack development"
+  ],
+  "contact": {
+    "email": "uditks01@gmail.com",
+    "phone": "+91 88512 96379",
+    "github": "https://github.com/uditcasmic?tab=repositories",
+    "linkedin": "https://www.linkedin.com/in/udit-kumar-20172422b",
+    "resume_path": "assets/Udit_Kumar_SDET1.pdf"
+  },
+  "assistant_scope": {
+    "allowed_topics": [
+      "experience",
+      "qualifications",
+      "skills",
+      "tech stack",
+      "automation work",
+      "education",
+      "impact highlights",
+      "availability",
+      "contact information"
+    ],
+    "instructions": [
+      "Do not invent certifications, employers, or dates that are not listed here.",
+      "If a detail is not present in this knowledge base, say that the portfolio does not specify it.",
+      "Keep answers concise, recruiter-friendly, and grounded in the listed facts."
+    ]
+  },
+  "suggested_questions": [
+    "What is Udit's current QA automation experience?",
+    "Which testing frameworks and tools does Udit use most?",
+    "What are Udit's strongest qualifications for an SDET role?",
+    "Can you summarize Udit's education and technical foundation?"
+  ]
+}
