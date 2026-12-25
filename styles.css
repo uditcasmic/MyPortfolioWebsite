@@ -236,7 +236,9 @@ button {
 
 .site-nav {
   display: flex;
-  gap: clamp(1rem, 3vw, 2rem);
+  flex-wrap: wrap;
+  gap: 0 clamp(0.8rem, 3vw, 2rem);
+  font-size: clamp(0.95rem, 0.88rem + 0.3vw, 1.0625rem);
 }
 
 .site-nav a {
@@ -554,6 +556,96 @@ button {
   background: var(--sheet);
 }
 
+/* Inner pages */
+
+.page-head {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4rem);
+}
+
+.page-head h1 {
+  font-size: clamp(2.35rem, 5vw, 3.75rem);
+}
+
+.page-head p {
+  max-width: 38rem;
+  margin-top: 1rem;
+  color: var(--slate);
+  font-size: 1.2rem;
+}
+
+.page-head + .section-tint {
+  padding-top: 0;
+}
+
+.section-note {
+  margin-top: 0.5rem;
+  color: var(--slate);
+}
+
+.entry h2 {
+  font-size: 1.5rem;
+  font-stretch: 100%;
+  letter-spacing: -0.01em;
+}
+
+.points {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 46rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+
+.points li::marker {
+  color: #6b7ca3;
+}
+
+.facts {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 48rem;
+}
+
+.entry > p + .facts,
+.project p + .facts {
+  margin-top: 1.1rem;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd,
+.skill-tools {
+  overflow-wrap: anywhere;
+}
+
+.page-links {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.page-links a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 2rem 3px no-repeat;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-stretch: 78%;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-size 260ms ease-out;
+}
+
+.page-links a:hover {
+  background-size: 100% 3px;
+}
+
+.page-links p {
+  color: var(--slate);
+}
+
+.results.bug-wide {
+  width: 110vw;
+}
+
 .section-tint {
   background: var(--sky);
 }
@@ -642,6 +734,10 @@ button {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
+}
+
+.split .results {
+  margin-top: 0;
 }
 
 .results [data-count] {
@@ -887,7 +983,7 @@ button {
 
 .skills {
   display: grid;
-  gap: 1.6rem 3rem;
+  gap: 1.75rem;
 }
 
 .skills > div {
@@ -928,6 +1024,10 @@ button {
 
 .skills dd {
   color: var(--slate);
+}
+
+.skills .skill-tools {
+  color: var(--blue);
 }
 
 /* Contact */
@@ -1055,12 +1155,56 @@ button {
   --filled: 100%;
 }
 
+.contact h1 {
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+}
+
+.contact h1 + p {
+  max-width: 30rem;
+  margin-block: 1.2rem 1.6rem;
+}
+
+.contact-page {
+  min-height: calc(100vh - 12rem);
+}
+
+.cta .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cta.section {
+  padding-block: clamp(2.75rem, 5vw, 4rem);
+}
+
+.button-light {
+  border-color: #fff;
+  background-color: #fff;
+  color: var(--blue);
+}
+
+.button-outline {
+  --wipe: #2c49ad;
+  border-color: #fff;
+  color: #fff;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
 .site-footer {
   padding-block: 1.75rem 5.5rem;
 }
 
 .footer-inner {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -1246,8 +1390,23 @@ button {
 }
 
 @media (min-width: 40rem) {
-  .skills {
-    grid-template-columns: 1fr 1fr;
+  .skills > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+    gap: 0 2.5rem;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .page-links li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem;
+    align-items: baseline;
   }
 
   .result {
@@ -1294,6 +1453,12 @@ button {
 
 /* Motion */
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 .line {
   display: block;
   white-space: nowrap;
@@ -1305,7 +1470,7 @@ button {
 
 /* The opening waits for the font. If the script never runs, it shows itself after 2 seconds. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(.intro, .settled) .hero-copy > * {
+  html:not(.intro, .settled) :is(.hero-copy > *, .page-head h1, .contact h1) {
     animation: appear 1ms 2s both;
   }
 

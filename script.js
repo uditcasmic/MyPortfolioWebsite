@@ -3,8 +3,6 @@ const formStatus = document.querySelector("#form-status");
 const copyStatus = document.querySelector("#copy-status");
 const copyEmailButton = document.querySelector("[data-copy-email]");
 const currentYear = document.querySelector("#current-year");
-const navLinks = [...document.querySelectorAll(".site-nav a")];
-const sections = [...document.querySelectorAll("main section[id]")];
 const assistantShell = document.querySelector("[data-assistant-shell]");
 const assistantToggle = document.querySelector("[data-assistant-toggle]");
 const assistantPanel = document.querySelector("[data-assistant-panel]");
@@ -21,25 +19,6 @@ const assistantEndpoint = "/.netlify/functions/portfolio-chat";
 
 if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
-}
-
-if ("IntersectionObserver" in window) {
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const link = navLinks.find((item) => item.hash === `#${entry.target.id}`);
-
-        if (entry.isIntersecting) {
-          link?.setAttribute("aria-current", "location");
-        } else {
-          link?.removeAttribute("aria-current");
-        }
-      });
-    },
-    { rootMargin: "-45% 0px -54% 0px" }
-  );
-
-  sections.forEach((section) => sectionObserver.observe(section));
 }
 
 // The state drives the progress bar above the message.
@@ -586,7 +565,7 @@ if (
     } catch (error) {
       return {
         answer:
-          "I couldn’t load an answer. The Experience, Projects and Skills sections have the same details, or you can email Udit.",
+          "I couldn’t load an answer. The Experience, Projects and Skills pages have the same details, or you can email Udit.",
       };
     }
   }

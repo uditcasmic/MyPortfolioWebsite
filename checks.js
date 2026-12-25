@@ -25,7 +25,7 @@
       target: () => document.querySelector("[data-resume]"),
       async run() {
         const link = document.querySelector("[data-resume]");
-        const response = await fetch(link.href, { method: "HEAD", cache: "no-store" });
+        const response = await fetchHead(link.href);
         const type = response.headers.get("content-type") || "";
 
         return response.ok && type.includes("pdf")
@@ -36,13 +36,15 @@
 
     links: {
       target: () => document.querySelector(".site-nav"),
-      run() {
-        const links = [...document.querySelectorAll('a[href^="#"]')];
-        const broken = links.find((link) => !document.getElementById(link.hash.slice(1)));
+      async run() {
+        const links = [...document.querySelectorAll('a[href^="/"], a[href^="#"]')];
+        const requests = new Map();
+        const works = await Promise.all(links.map((link) => linkWorks(link, requests)));
+        const broken = links[works.indexOf(false)];
 
         return broken
           ? fail(
-              `“${broken.textContent.trim()}” goes to ${broken.hash}, which doesn’t exist`,
+              `“${broken.textContent.trim()}” goes to ${broken.getAttribute("href")}, which doesn’t exist`,
               broken
             )
           : pass(`${links.length} links work`);
@@ -53,25 +55,35 @@
       target: () => document.documentElement,
       run() {
         const { scrollWidth, clientWidth } = document.documentElement;
+        const widest = [...document.querySelectorAll("main *")].find(
+          (element) => element.getBoundingClientRect().right > clientWidth + 1
+        );
 
         return scrollWidth > clientWidth
-          ? fail(`${scrollWidth - clientWidth}px too wide`)
+          ? fail(`${scrollWidth - clientWidth}px too wide`, widest)
           : pass(`Fits ${clientWidth}px`);
       },
     },
 
+    // The form is on another page, so this reads that page instead of the current one.
     labels: {
-      target: () => document.querySelector(".contact-form"),
-      run() {
+      target: () => document.querySelector('.site-nav a[href="/contact/"]'),
+      async run() {
+        const response = await fetch("/contact/", { cache: "no-store" });
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
         const fields = [
-          ...document.querySelectorAll(
+          ...page.querySelectorAll(
             '.contact-form input:not([type="hidden"], [tabindex="-1"]), .contact-form textarea'
           ),
         ];
         const unlabelled = fields.find((field) => !field.labels.length);
 
+        if (!fields.length) {
+          return fail("The form is missing");
+        }
+
         return unlabelled
-          ? fail(`The ${unlabelled.name} field has no label`, unlabelled)
+          ? fail(`The ${unlabelled.name} field has no label`)
           : pass(`${fields.length} fields labelled`);
       },
     },
@@ -127,8 +139,8 @@
     },
   };
 
-  const projectsLink = document.querySelector('.site-nav a[href="#projects"]');
-  const emailLabel = document.querySelector('.contact-form label[for="email"]');
+  const projectsLink = document.querySelector('.site-nav a[href="/projects/"]');
+  const results = document.querySelector(".results");
   const lead = document.querySelector(".hero-lead");
 
   const bugs = [
@@ -139,13 +151,13 @@
     },
     {
       home: projectsLink,
-      plant: () => projectsLink.setAttribute("href", "#projetcs"),
-      fix: () => projectsLink.setAttribute("href", "#projects"),
+      plant: () => projectsLink.setAttribute("href", "/projetcs/"),
+      fix: () => projectsLink.setAttribute("href", "/projects/"),
     },
     {
-      home: emailLabel,
-      plant: () => emailLabel.removeAttribute("for"),
-      fix: () => emailLabel.setAttribute("for", "email"),
+      home: results,
+      plant: () => results.classList.add("bug-wide"),
+      fix: () => results.classList.remove("bug-wide"),
     },
   ];
   let bugIndex = 0;
@@ -190,6 +202,30 @@
     );
 
     observer.observe(runner);
+  }
+
+  // Several links share an address, so each address is only requested once.
+  async function linkWorks(link, requests) {
+    if (link.getAttribute("href").startsWith("#")) {
+      return Boolean(document.getElementById(link.hash.slice(1)));
+    }
+
+    if (!requests.has(link.href)) {
+      requests.set(link.href, fetchHead(link.href));
+    }
+
+    return (await requests.get(link.href)).ok;
+  }
+
+  // One retry, so a dropped connection isn't reported as a broken page.
+  async function fetchHead(url) {
+    const options = { method: "HEAD", cache: "no-store" };
+
+    try {
+      return await fetch(url, options);
+    } catch (error) {
+      return fetch(url, options);
+    }
   }
 
   async function toggleBug() {

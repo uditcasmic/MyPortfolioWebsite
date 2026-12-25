@@ -29,7 +29,7 @@
       window.setTimeout(() => root.classList.replace("intro", "settled"), 1200);
     });
 
-  onceVisible(".section h2", (heading) => widen(heading, "112%"));
+  onceVisible(".split h2, .cta h2", (heading) => widen(heading, "112%"));
   onceVisible(".result", (result) => {
     result.classList.add("is-drawn");
     countUp(result.querySelector("[data-count]"));
@@ -142,9 +142,11 @@
       queued = false;
 
       const distance = root.scrollHeight - root.clientHeight;
-      const readingLine = window.innerHeight * 0.62;
+      const scrolled = distance > 0 ? Math.min(window.scrollY / distance, 1) : 0;
+      // Moves to the bottom of the window by the end, so the last entry is always reached.
+      const readingLine = window.innerHeight * (0.62 + 0.38 * scrolled);
 
-      root.style.setProperty("--scroll", distance > 0 ? String(window.scrollY / distance) : "0");
+      root.style.setProperty("--scroll", String(scrolled));
 
       entries.forEach((entry) => {
         const { top, height } = entry.getBoundingClientRect();

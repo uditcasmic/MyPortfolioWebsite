@@ -4,9 +4,11 @@ A personalized, responsive portfolio website for Udit Kumar built with plain HTM
 
 ## Project Structure
 
-- `index.html` - personalized page structure and content
+- `index.html` - home page: introduction, live checks and results
+- `experience/`, `projects/`, `skills/`, `contact/` - one `index.html` per page
+- The header, footer and chat markup is repeated in every page, so change it in all five
 - `styles.css` - layout, color system, typography, responsiveness, and animation styles
-- `script.js` - contact form, copy email, current section highlighting, and portfolio assistant
+- `script.js` - contact form, copy email, and portfolio assistant
 - `checks.js` - the "Test this page" runner: six live checks, the box that shows what is being tested, and the bugs visitors can plant
 - `motion.js` - page animations, all skipped when the visitor asks for reduced motion
 - `assets/Udit_Kumar_SDET1.pdf` - downloadable resume linked from the website
