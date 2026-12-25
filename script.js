@@ -1,26 +1,10 @@
-const header = document.querySelector(".site-header");
-const navToggle = document.querySelector(".nav-toggle");
-const siteNav = document.querySelector(".site-nav");
-const navLinks = [...document.querySelectorAll(".site-nav a")];
-const sections = [...document.querySelectorAll("main section[id]")];
-const rotatingWord = document.querySelector(".rotating-word");
-const stats = [...document.querySelectorAll("[data-count]")];
-const revealItems = [...document.querySelectorAll("[data-reveal]")];
-const staggerGroups = [
-  ...document.querySelectorAll(
-    ".hero-actions, .hero-details, .stat-grid, .skill-tags, .project-tags, .contact-points, .utility-actions"
-  ),
-];
 const contactForm = document.querySelector(".contact-form");
 const formStatus = document.querySelector("#form-status");
+const copyStatus = document.querySelector("#copy-status");
 const copyEmailButton = document.querySelector("[data-copy-email]");
 const currentYear = document.querySelector("#current-year");
-const headerInner = document.querySelector(".header-inner");
-const motionCards = [
-  ...document.querySelectorAll(
-    ".profile-card, .value-card, .skills-card, .project-card, .credential-card, .utility-card"
-  ),
-];
+const navLinks = [...document.querySelectorAll(".site-nav a")];
+const sections = [...document.querySelectorAll("main section[id]")];
 const assistantShell = document.querySelector("[data-assistant-shell]");
 const assistantToggle = document.querySelector("[data-assistant-toggle]");
 const assistantPanel = document.querySelector("[data-assistant-panel]");
@@ -32,15 +16,6 @@ const assistantStatus = document.querySelector("[data-assistant-status]");
 const assistantPromptButtons = [
   ...document.querySelectorAll("[data-assistant-prompt]"),
 ];
-const motionQuery =
-  typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)")
-    : null;
-const canAnimate = !motionQuery?.matches;
-const canTilt =
-  canAnimate &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const assistantStorageKey = "portfolioAssistantMessages";
 const assistantEndpoint = "/.netlify/functions/portfolio-chat";
 
@@ -48,242 +23,23 @@ if (currentYear) {
   currentYear.textContent = new Date().getFullYear();
 }
 
-const updateHeaderState = () => {
-  if (!header) {
-    updateScrollProgress();
-    return;
-  }
-
-  header.classList.toggle("is-scrolled", window.scrollY > 12);
-  updateScrollProgress();
-};
-
-const updateScrollProgress = () => {
-  const scrollableHeight =
-    document.documentElement.scrollHeight - document.documentElement.clientHeight;
-  const progress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
-
-  document.documentElement.style.setProperty(
-    "--scroll-progress",
-    String(Math.min(Math.max(progress, 0), 1))
-  );
-};
-
-const toggleMenu = (forceOpen) => {
-  if (!navToggle || !siteNav) {
-    return;
-  }
-
-  const isOpen =
-    typeof forceOpen === "boolean"
-      ? forceOpen
-      : navToggle.getAttribute("aria-expanded") !== "true";
-
-  navToggle.setAttribute("aria-expanded", String(isOpen));
-  siteNav.classList.toggle("is-open", isOpen);
-  document.body.classList.toggle("menu-open", isOpen);
-};
-
-if (navToggle) {
-  navToggle.addEventListener("click", () => toggleMenu());
-}
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    toggleMenu(false);
-  }
-});
-
-document.addEventListener("click", (event) => {
-  if (!headerInner || !siteNav?.classList.contains("is-open")) {
-    return;
-  }
-
-  if (!headerInner.contains(event.target)) {
-    toggleMenu(false);
-  }
-});
-
-navLinks.forEach((link) => {
-  link.addEventListener("click", () => toggleMenu(false));
-});
-
-window.addEventListener("scroll", updateHeaderState, { passive: true });
-updateHeaderState();
-
-const revealGroupIndexes = new Map();
-revealItems.forEach((item) => {
-  const group = item.closest("section, .utility-shell") || document.body;
-  const revealIndex = revealGroupIndexes.get(group) || 0;
-
-  item.style.setProperty("--reveal-delay", `${revealIndex * 70}ms`);
-  revealGroupIndexes.set(group, revealIndex + 1);
-});
-
-staggerGroups.forEach((group) => {
-  group.style.setProperty(
-    "--stagger-offset",
-    group.matches(".hero-actions, .hero-details, .stat-grid") ? "140ms" : "90ms"
-  );
-
-  [...group.children].forEach((item, index) => {
-    item.classList.add("stagger-item");
-    item.style.setProperty("--item-index", String(index));
-  });
-});
-
-motionCards.forEach((card) => {
-  card.classList.add("motion-card");
-});
-
-if (canTilt) {
-  motionCards.forEach((card) => {
-    let frameId = 0;
-
-    const resetCard = () => {
-      window.cancelAnimationFrame(frameId);
-      card.classList.remove("is-tilting");
-      card.style.setProperty("--tilt-rotate-x", "0deg");
-      card.style.setProperty("--tilt-rotate-y", "0deg");
-      card.style.setProperty("--glow-x", "50%");
-      card.style.setProperty("--glow-y", "50%");
-    };
-
-    card.addEventListener("pointermove", (event) => {
-      const rect = card.getBoundingClientRect();
-      const offsetX = event.clientX - rect.left;
-      const offsetY = event.clientY - rect.top;
-      const percentX = Math.min(Math.max(offsetX / rect.width, 0), 1);
-      const percentY = Math.min(Math.max(offsetY / rect.height, 0), 1);
-      const rotateY = (percentX - 0.5) * 10;
-      const rotateX = (0.5 - percentY) * 10;
-
-      window.cancelAnimationFrame(frameId);
-      frameId = window.requestAnimationFrame(() => {
-        card.classList.add("is-tilting");
-        card.style.setProperty("--tilt-rotate-x", `${rotateX.toFixed(2)}deg`);
-        card.style.setProperty("--tilt-rotate-y", `${rotateY.toFixed(2)}deg`);
-        card.style.setProperty("--glow-x", `${(percentX * 100).toFixed(1)}%`);
-        card.style.setProperty("--glow-y", `${(percentY * 100).toFixed(1)}%`);
-      });
-    });
-
-    card.addEventListener("pointerleave", resetCard);
-    card.addEventListener("pointercancel", resetCard);
-    card.addEventListener("blur", resetCard, true);
-  });
-}
-
 if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.18,
-      rootMargin: "0px 0px -30px 0px",
-    }
-  );
-
-  revealItems.forEach((item) => revealObserver.observe(item));
-
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (!entry.isIntersecting) {
-          return;
+        const link = navLinks.find((item) => item.hash === `#${entry.target.id}`);
+
+        if (entry.isIntersecting) {
+          link?.setAttribute("aria-current", "location");
+        } else {
+          link?.removeAttribute("aria-current");
         }
-
-        navLinks.forEach((link) => {
-          const isActive = link.getAttribute("href") === `#${entry.target.id}`;
-          link.classList.toggle("is-active", isActive);
-
-          if (isActive) {
-            link.setAttribute("aria-current", "location");
-          } else {
-            link.removeAttribute("aria-current");
-          }
-        });
       });
     },
-    {
-      threshold: 0.2,
-      rootMargin: "-40% 0px -45% 0px",
-    }
+    { rootMargin: "-45% 0px -54% 0px" }
   );
 
   sections.forEach((section) => sectionObserver.observe(section));
-
-  const statsObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) {
-          return;
-        }
-
-        animateCount(entry.target);
-        statsObserver.unobserve(entry.target);
-      });
-    },
-    {
-      threshold: 0.7,
-    }
-  );
-
-  stats.forEach((stat) => statsObserver.observe(stat));
-} else {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
-  stats.forEach((stat) => animateCount(stat));
-}
-
-function animateCount(element) {
-  const endValue = Number(element.dataset.count || 0);
-  const suffix = element.dataset.suffix || "";
-  const duration = 1400;
-  const start = performance.now();
-
-  const updateValue = (now) => {
-    const progress = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const current = Math.round(endValue * eased);
-
-    element.textContent = `${current.toLocaleString()}${suffix}`;
-
-    if (progress < 1) {
-      requestAnimationFrame(updateValue);
-    }
-  };
-
-  requestAnimationFrame(updateValue);
-}
-
-if (rotatingWord) {
-  const words = (rotatingWord.dataset.words || "")
-    .split("|")
-    .map((word) => word.trim())
-    .filter(Boolean);
-
-  if (words.length > 0) {
-    let wordIndex = 0;
-    rotatingWord.textContent = words[wordIndex];
-
-    if (canAnimate && words.length > 1) {
-      window.setInterval(() => {
-        rotatingWord.classList.add("is-changing");
-
-        window.setTimeout(() => {
-          wordIndex = (wordIndex + 1) % words.length;
-          rotatingWord.textContent = words[wordIndex];
-          rotatingWord.classList.remove("is-changing");
-        }, 180);
-      }, 2400);
-    }
-  }
 }
 
 if (contactForm) {
@@ -309,7 +65,7 @@ if (contactForm) {
     const message = messageField.value.trim();
 
     if (!message) {
-      formStatus.textContent = "Add a short message so your email draft has context.";
+      formStatus.textContent = "Add a message before sending.";
       return;
     }
 
@@ -331,13 +87,13 @@ if (contactForm) {
 
     const fallbackMailto = () => {
       window.location.href = `mailto:${emailTarget}?subject=${subject}&body=${body}`;
-      formStatus.textContent = "Your email app should open with a prefilled draft.";
+      formStatus.textContent = "The form couldn’t send, so your email app should open with this message. Send it from there.";
     };
 
     const encodedFormData = new URLSearchParams(new FormData(contactForm)).toString();
 
     if (formStatus) {
-      formStatus.textContent = "Sending your message...";
+      formStatus.textContent = "Sending message…";
     }
 
     if (submitButton instanceof HTMLButtonElement) {
@@ -358,7 +114,7 @@ if (contactForm) {
 
         contactForm.reset();
         if (formStatus) {
-          formStatus.textContent = "Thanks, your message was submitted successfully.";
+          formStatus.textContent = "Message sent. I’ll reply by email.";
         }
       })
       .catch(() => {
@@ -378,12 +134,12 @@ if (copyEmailButton) {
 
     try {
       await navigator.clipboard.writeText(emailTarget);
-      if (formStatus) {
-        formStatus.textContent = `${emailTarget} copied to your clipboard.`;
+      if (copyStatus) {
+        copyStatus.textContent = `${emailTarget} copied.`;
       }
     } catch (error) {
-      if (formStatus) {
-        formStatus.textContent = `Copy failed. You can still email ${emailTarget}.`;
+      if (copyStatus) {
+        copyStatus.textContent = `Copy failed. You can still email ${emailTarget}.`;
       }
     }
   });
@@ -407,9 +163,6 @@ if (
   let portfolioKnowledgeCache = null;
 
   renderAssistantMessages();
-  setAssistantStatus(
-    "Live AI works on deploy. Local previews fall back to grounded portfolio answers."
-  );
 
   assistantToggle.addEventListener("click", () => {
     if (assistantPanel.hidden) {
@@ -422,6 +175,7 @@ if (
 
   assistantCloseButton?.addEventListener("click", () => {
     closeAssistantPanel();
+    assistantToggle.focus({ preventScroll: true });
   });
 
   assistantPromptButtons.forEach((button) => {
@@ -451,6 +205,7 @@ if (
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !assistantPanel.hidden) {
       closeAssistantPanel();
+      assistantToggle.focus({ preventScroll: true });
     }
   });
 
@@ -481,7 +236,7 @@ if (
 
     assistantIsLoading = true;
     renderAssistantMessages();
-    setAssistantStatus("Thinking through Udit's portfolio...");
+    setAssistantStatus("Finding an answer…");
     toggleAssistantFormDisabled(true);
 
     try {
@@ -505,12 +260,12 @@ if (
       }
 
       appendAssistantMessage("assistant", payload.answer.trim());
-      setAssistantStatus("Live AI is answering from the grounded portfolio knowledge base.");
+      setAssistantStatus("");
     } catch (error) {
       const fallbackResponse = await buildLocalAssistantReply(normalizedQuestion);
       appendAssistantMessage("assistant", fallbackResponse.answer);
       setAssistantStatus(
-        "Preview mode is active right now. Add OPENAI_API_KEY in Netlify to enable live AI."
+        "Live AI is unavailable, so this answer comes from saved portfolio facts."
       );
     } finally {
       assistantIsLoading = false;
@@ -617,7 +372,7 @@ if (
       contentElement.className = "assistant-message-copy";
 
       roleElement.textContent =
-        message.role === "assistant" ? "Portfolio Assistant" : "You";
+        message.role === "assistant" ? "Assistant" : "You";
       contentElement.textContent = message.content;
 
       messageElement.append(roleElement, contentElement);
@@ -636,7 +391,7 @@ if (
       typingContent.className = "assistant-message-copy";
       typingDots.className = "assistant-typing";
       typingDots.innerHTML = "<span></span><span></span><span></span>";
-      typingRole.textContent = "Portfolio Assistant";
+      typingRole.textContent = "Assistant";
       typingContent.append(typingDots);
       typingElement.append(typingRole, typingContent);
       assistantMessagesContainer.append(typingElement);
@@ -724,6 +479,15 @@ if (
         };
       }
 
+      if (includesAny(normalizedQuestion, ["project", "research", "paper", "publication"])) {
+        return {
+          answer: [
+            ...portfolioKnowledge.projects.map(({ name, summary }) => `${name}: ${summary}`),
+            `He also has ${portfolioKnowledge.research.length} research papers on AI and computer vision for sustainability.`,
+          ].join(" "),
+        };
+      }
+
       if (matchedSkills.length) {
         const uniqueSkills = [...new Set(matchedSkills.map(({ value }) => value))].slice(0, 6);
 
@@ -774,7 +538,6 @@ if (
           "automated",
           "manual",
           "release",
-          "project",
         ])
       ) {
         return {
@@ -816,7 +579,7 @@ if (
     } catch (error) {
       return {
         answer:
-          "The assistant is set up, but the live API is not available in this preview. You can still explore the Experience, Skills, and Contact sections for the same portfolio details.",
+          "I couldn’t load an answer. The Experience, Projects and Skills sections have the same details, or you can email Udit.",
       };
     }
   }

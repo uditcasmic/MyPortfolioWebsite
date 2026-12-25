@@ -44,6 +44,35 @@
       ]
     }
   ],
+  "projects": [
+    {
+      "name": "Juxtore-EV",
+      "year": "2024",
+      "summary": "An AI model that rates how well an electric vehicle suits its environment, with 77% accuracy, recognized by Tata Motors and the Green India Hackathon.",
+      "built_with": [
+        "Python",
+        "TensorFlow",
+        "REST APIs"
+      ]
+    },
+    {
+      "name": "Health Advisory System",
+      "year": "2024",
+      "summary": "A web app that helps people find OPD beds, oxygen cylinders and emergency services within 50 km, with a chatbot and Cypress tests for its user flows."
+    }
+  ],
+  "research": [
+    {
+      "title": "Fostering Sustainable Growth via the Fusion of Artificial Intelligence and Computer Vision",
+      "year": "2024",
+      "detail": "Presented at the International Conference on Sustainable Development (ICSD)"
+    },
+    {
+      "title": "Sustainable Development Through the Integration of Artificial Intelligence and Computer Vision",
+      "year": "2024",
+      "detail": "Indexed in Google Scholar"
+    }
+  ],
   "impact_highlights": [
     "Increased regression coverage by 40%",
     "Reduced manual QA effort by 60%",
@@ -132,6 +161,8 @@
       "skills",
       "tech stack",
       "automation work",
+      "projects",
+      "research",
       "education",
       "impact highlights",
       "availability",
