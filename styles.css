@@ -109,6 +109,12 @@ button {
   padding-inline: var(--gutter);
 }
 
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 .sr-only,
 .hidden-field {
   position: absolute;
@@ -142,31 +148,39 @@ button {
 }
 
 .button {
-  display: inline-block;
+  --wipe: #c6d4ec;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.7rem 1.25rem;
   border: 2px solid var(--blue);
   border-radius: 6px;
+  background: linear-gradient(var(--wipe), var(--wipe)) 0 0 / 0% 100% no-repeat border-box;
   font-weight: 650;
   line-height: 1.4;
   text-decoration: none;
+  transition:
+    background-size 260ms ease-out,
+    transform 120ms ease-out;
+}
+
+/* Hover fills from the left, the way the test bar does. */
+.button:hover {
+  background-size: 100% 100%;
+}
+
+.button:active {
+  transform: scale(0.97);
 }
 
 .button-primary {
-  background: var(--blue);
+  --wipe: #2c49ad;
+  background-color: var(--blue);
   color: #fff;
 }
 
-.button-primary:hover {
-  background: #0b1a4d;
-}
-
 .button-secondary {
-  background: transparent;
   color: var(--blue);
-}
-
-.button-secondary:hover {
-  background: #d1ddef;
 }
 
 .button:disabled,
@@ -176,6 +190,12 @@ button {
 
 .button:disabled {
   opacity: 0.55;
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
 }
 
 .text-button {
@@ -221,14 +241,14 @@ button {
 
 .site-nav a {
   padding-block: 0.4rem;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
   text-decoration: none;
+  transition: background-size 220ms ease-out;
 }
 
 .site-nav a:hover,
 .site-nav a[aria-current] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
+  background-size: 100% 2px;
 }
 
 /* Hero */
@@ -248,6 +268,7 @@ button {
   margin-block: 1.6rem 2rem;
   color: var(--slate);
   font-size: 1.2rem;
+  transition: color 300ms;
 }
 
 .hero-lead.bug-faded {
@@ -282,7 +303,12 @@ button {
 }
 
 .runner-actions {
+  gap: 0.6rem;
   margin-top: 1.2rem;
+}
+
+.runner-actions .button {
+  padding-inline: clamp(0.7rem, 3.4vw, 1.25rem);
 }
 
 .runner-bar {
@@ -299,7 +325,9 @@ button {
   background: var(--pass);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 200ms ease-out;
+  transition:
+    transform 260ms ease-out,
+    background-color 160ms;
 }
 
 .runner.has-failure .runner-bar span {
@@ -319,18 +347,49 @@ button {
 
 .check-list li {
   display: grid;
-  grid-template-columns: 1.1rem 1fr;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
   gap: 0 0.7rem;
   align-items: center;
   padding-block: 0.4rem;
   line-height: 1.35;
 }
 
+.check-list .text-button {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  color: var(--fail);
+  font-weight: 650;
+}
+
 .check-mark {
-  width: 1rem;
-  height: 1rem;
-  border: 2px solid var(--line);
-  border-radius: 50%;
+  width: 1.4rem;
+  height: 1.4rem;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-mark circle {
+  stroke: #8193b8;
+  stroke-width: 2;
+  transform-origin: center;
+  transition:
+    fill 160ms,
+    stroke 160ms;
+}
+
+.check-mark path {
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.check-mark use {
+  color: #fff;
+  transform: scale(0);
+  transform-origin: center;
 }
 
 .check-name {
@@ -345,19 +404,30 @@ button {
   overflow-wrap: anywhere;
 }
 
-[data-state="running"] > .check-mark {
-  border-color: var(--blue);
+[data-state="running"] > .check-mark circle {
+  stroke: var(--blue);
+  stroke-dasharray: 30 70;
+  animation: spin 700ms linear infinite;
 }
 
-[data-state="pass"] > .check-mark {
-  border-color: var(--pass);
-  background: var(--pass);
+[data-state="pass"] > .check-mark circle {
+  fill: var(--pass);
+  stroke: var(--pass);
 }
 
-[data-state="fail"] > .check-mark {
-  border-color: var(--fail);
-  border-radius: 0;
-  background: var(--fail);
+[data-state="pass"] > .check-mark path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 240ms ease-out 60ms;
+}
+
+[data-state="fail"] > .check-mark circle {
+  fill: var(--fail);
+  stroke: var(--fail);
+}
+
+[data-state="fail"] > .check-mark use {
+  transform: none;
+  transition: transform 320ms cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 
 [data-state="pass"] > .check-detail {
@@ -366,6 +436,115 @@ button {
 
 [data-state="fail"] > .check-detail {
   color: var(--fail);
+}
+
+/* What the checks do on the page itself */
+
+.probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  border: 2px solid var(--blue);
+  border-radius: 6px;
+  background: rgb(20 40 107 / 7%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms,
+    border-color 120ms,
+    background-color 120ms;
+}
+
+.probe.is-on {
+  opacity: 1;
+}
+
+.probe span {
+  position: absolute;
+  left: -2px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.probe span[data-place="above"] {
+  bottom: calc(100% + 4px);
+}
+
+.probe span[data-place="below"] {
+  top: calc(100% + 4px);
+}
+
+.probe span[data-place="inside"] {
+  top: 6px;
+  left: 6px;
+}
+
+.probe[data-state="pass"] {
+  border-color: var(--pass);
+  background: rgb(8 115 74 / 8%);
+}
+
+.probe[data-state="pass"] span {
+  background: var(--pass);
+}
+
+.probe[data-state="fail"] {
+  border-color: var(--fail);
+  background: rgb(193 39 29 / 8%);
+}
+
+.probe[data-state="fail"] span {
+  background: var(--fail);
+}
+
+.is-caught {
+  border-radius: 4px;
+  outline: 3px solid var(--fail);
+  outline-offset: 7px;
+  animation: shake 380ms ease-out;
+}
+
+.contact .is-caught {
+  outline-color: #ff9d92;
+}
+
+.crawler {
+  position: fixed;
+  top: -1.1rem;
+  left: -1.1rem;
+  z-index: 26;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--fail);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.crawler.is-crawling {
+  visibility: visible;
+}
+
+.crawler .legs {
+  transform-origin: 12px 14px;
+  animation: scuttle 130ms ease-in-out infinite alternate;
+}
+
+.crawler .legs-b {
+  animation-direction: alternate-reverse;
+}
+
+[data-bug]:hover .icon {
+  animation: wiggle 420ms ease-in-out;
+}
+
+.is-nudged {
+  animation: nudge 900ms ease-out 2;
 }
 
 /* Content sections */
@@ -402,10 +581,59 @@ button {
   color: var(--slate);
 }
 
+.timeline {
+  --rail: 2rem;
+  padding-left: var(--rail);
+}
+
+.timeline .entry {
+  --progress: 0;
+  position: relative;
+}
+
+/* A dot for each entry, and a line down to the next one that fills on scroll. */
+.timeline .entry > header::before {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: calc(var(--rail) * -1);
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border: 3px solid #8193b8;
+  border-radius: 50%;
+  background: var(--sheet);
+  transition:
+    background-color 220ms,
+    border-color 220ms;
+}
+
+.timeline .entry.is-reached > header::before {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.timeline .entry:not(:last-child)::before,
+.timeline .entry:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.3rem;
+  bottom: -3.55rem;
+  left: calc(var(--rail) * -1 + 0.5rem - 1.5px);
+  width: 3px;
+  background: #d5dfee;
+}
+
+.timeline .entry:not(:last-child)::after {
+  background: var(--blue);
+  transform: scaleY(var(--progress));
+  transform-origin: top;
+}
+
 .results {
   display: grid;
-  gap: 1.1rem;
-  margin-block: 1.6rem;
+  gap: 1.6rem;
+  margin-block: 1.8rem 1rem;
 }
 
 .results dt {
@@ -416,8 +644,240 @@ button {
   letter-spacing: -0.01em;
 }
 
+.results [data-count] {
+  display: inline-block;
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .results dd {
   color: var(--slate);
+}
+
+/* All three bars share one scale, so "before" ends at the same place in each. */
+.result {
+  --before: 0.714;
+}
+
+.result-60 {
+  --after: 0.286;
+}
+
+.result-40 {
+  --after: 1;
+}
+
+.result-20 {
+  --after: 0.571;
+}
+
+.result-bar {
+  position: relative;
+  display: block;
+  height: 0.9rem;
+  margin-block: 0.5rem 0.4rem;
+}
+
+.result-bar::before,
+.result-bar span {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--before));
+  transform-origin: left;
+}
+
+.result-bar::before {
+  content: "";
+  background: #c3d0e6;
+}
+
+.result-bar span {
+  background: var(--blue);
+  transform: scaleX(var(--after));
+  transition: transform 1000ms cubic-bezier(0.3, 0.7, 0.2, 1) 150ms;
+}
+
+.result-40 .result-bar::before {
+  z-index: 1;
+  background: none;
+  box-shadow: inset -2px 0 #fff;
+}
+
+.motion .result:not(.is-drawn) .result-bar span {
+  transform: scaleX(var(--before));
+}
+
+.legend {
+  display: flex;
+  gap: 1.25rem;
+  margin-bottom: 1.6rem;
+  color: var(--slate);
+  font-size: 0.92rem;
+}
+
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.45rem;
+  background: var(--blue);
+  vertical-align: -0.08em;
+}
+
+.legend .legend-before::before {
+  background: #c3d0e6;
+}
+
+/* Project drawings */
+
+.project {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.figure {
+  width: 13rem;
+  max-width: 100%;
+  margin: 0;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.figure figcaption {
+  margin-top: 0.9rem;
+  color: var(--slate);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.dot {
+  fill: none;
+  stroke: #6b7ca3;
+  stroke-width: 1.5;
+}
+
+.dot-filled {
+  fill: var(--blue);
+  stroke: var(--blue);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 300ms cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--index) * 11ms);
+}
+
+.motion .figure:not(.is-drawn) .dot-filled {
+  transform: scale(0);
+}
+
+.figure-radius .ring {
+  fill: #fff;
+  stroke: var(--blue);
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  transform: rotate(-38deg);
+  transform-origin: center;
+  transition: stroke-dashoffset 1000ms ease-in-out 250ms;
+}
+
+.figure-radius .radius {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2.5;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 300ms ease-out;
+}
+
+.figure-radius .person {
+  fill: var(--blue);
+}
+
+.figure-radius .ping {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 2;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.place {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 380ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.place .cross {
+  stroke-width: 8;
+  stroke-linecap: butt;
+}
+
+.motion .figure:not(.is-drawn) :is(.ring, .radius) {
+  stroke-dashoffset: 1;
+}
+
+.motion .figure:not(.is-drawn) .place {
+  transform: scale(0);
+}
+
+.figure.is-drawn .place:nth-of-type(1) {
+  transition-delay: 1050ms;
+}
+
+.figure.is-drawn .place:nth-of-type(2) {
+  transition-delay: 700ms;
+}
+
+.figure.is-drawn .place:nth-of-type(3) {
+  transition-delay: 880ms;
+}
+
+.motion .figure.is-drawn .ping {
+  animation: ping 1300ms ease-out 1200ms;
+}
+
+.figure-overlap svg {
+  isolation: isolate;
+}
+
+.disc {
+  fill: #8ea8e0;
+  mix-blend-mode: multiply;
+  transition: transform 900ms cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.motion .figure:not(.is-drawn) .disc-left {
+  transform: translateX(-34px);
+}
+
+.motion .figure:not(.is-drawn) .disc-right {
+  transform: translateX(34px);
+}
+
+.leaf {
+  fill: #fff;
+  transform-origin: 100px 134px;
+  transition: transform 460ms cubic-bezier(0.3, 1.6, 0.5, 1) 650ms;
+}
+
+.leaf .vein {
+  fill: none;
+  stroke: #4f6ec4;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.motion .figure:not(.is-drawn) .leaf {
+  transform: scale(0);
 }
 
 .papers {
@@ -430,8 +890,40 @@ button {
   gap: 1.6rem 3rem;
 }
 
+.skills > div {
+  position: relative;
+  padding-top: 0.9rem;
+}
+
+.skills > div::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(var(--blue), var(--blue)) 0 0 / 2.5rem 100% no-repeat #d5dfee;
+  transform-origin: left;
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-size 320ms ease-out;
+}
+
+.motion .skills > div:not(.is-drawn)::before {
+  transform: scaleX(0);
+}
+
+.skills > div:hover::before {
+  background-size: 100% 100%;
+}
+
 .skills dt {
   font-weight: 700;
+  transition: font-stretch 260ms ease-out;
+}
+
+.skills > div:hover dt {
+  font-stretch: 116%;
 }
 
 .skills dd {
@@ -511,20 +1003,56 @@ button {
   resize: vertical;
 }
 
-.contact-form .button {
-  justify-self: start;
-  border-color: #fff;
-  background: #fff;
-  color: var(--blue);
+/* A finished field gets a tick, like a passed check. */
+.contact-form :is(input, textarea) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2308734a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4.5 4.5L19 7'/%3E%3C/svg%3E");
+  background-position: right 0.85rem top 0.85rem;
+  background-repeat: no-repeat;
+  background-size: 0 0;
+  transition: background-size 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-.contact-form .button:hover {
-  background: #d1ddef;
+.contact-form :is(input, textarea):user-valid {
+  padding-right: 2.75rem;
+  background-size: 1.3rem 1.3rem;
+}
+
+.contact-form .button {
+  --wipe: #c6d4ec;
+  justify-self: start;
+  border-color: #fff;
+  background-color: #fff;
+  color: var(--blue);
 }
 
 .form-status {
   min-height: 1.6em;
   margin-top: 0.8rem;
+}
+
+.form-status[data-state]::before {
+  content: "";
+  display: block;
+  height: 0.5rem;
+  margin-bottom: 0.6rem;
+  border-radius: 3px;
+  background: linear-gradient(var(--bar), var(--bar)) 0 0 / var(--filled) 100% no-repeat #33478c;
+  transition: background-size 500ms ease-out;
+}
+
+.form-status[data-state="sending"] {
+  --bar: #fff;
+  --filled: 60%;
+}
+
+.form-status[data-state="sent"] {
+  --bar: #3ecf8e;
+  --filled: 100%;
+}
+
+.form-status[data-state="error"] {
+  --bar: #ff9d92;
+  --filled: 100%;
 }
 
 .site-footer {
@@ -544,15 +1072,19 @@ button {
   right: 1.25rem;
   bottom: 1.25rem;
   z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.7rem 1.15rem;
   border: 2px solid var(--blue);
   border-radius: 6px;
-  background: #fff;
+  background: linear-gradient(#c6d4ec, #c6d4ec) 0 0 / 0% 100% no-repeat #fff;
   font-weight: 650;
+  transition: background-size 260ms ease-out;
 }
 
 .assistant-toggle:hover {
-  background: #d1ddef;
+  background-size: 100% 100%;
 }
 
 .assistant-open .assistant-toggle {
@@ -575,10 +1107,11 @@ button {
   border-radius: 10px;
   background: #fff;
   opacity: 0;
-  transform: translateY(0.75rem);
+  transform: translateY(1rem) scale(0.94);
+  transform-origin: 100% 100%;
   transition:
     opacity 160ms ease-out,
-    transform 160ms ease-out;
+    transform 220ms cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
 .assistant-panel.is-open {
@@ -648,8 +1181,34 @@ button {
   overflow-wrap: anywhere;
 }
 
-.assistant-typing::after {
-  content: "Writing…";
+.assistant-message:last-child {
+  animation: arrive 260ms ease-out;
+}
+
+.assistant-typing {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.assistant-typing::before {
+  content: "Writing";
+}
+
+.assistant-typing span {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: bounce 900ms ease-in-out infinite;
+}
+
+.assistant-typing span:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.assistant-typing span:nth-child(3) {
+  animation-delay: 240ms;
 }
 
 .assistant-form textarea {
@@ -691,11 +1250,15 @@ button {
     grid-template-columns: 1fr 1fr;
   }
 
-  .results div {
+  .result {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 0 1.5rem;
     align-items: baseline;
+  }
+
+  .project {
+    grid-template-columns: minmax(0, 1fr) 13rem;
   }
 }
 
@@ -704,6 +1267,16 @@ button {
     position: sticky;
     top: 0;
     z-index: 10;
+  }
+
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--blue);
+    transform: scaleX(var(--scroll, 0));
+    transform-origin: left;
   }
 
   .hero-grid {
@@ -719,6 +1292,117 @@ button {
   }
 }
 
+/* Motion */
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+.motion h2.is-waiting {
+  opacity: 0;
+}
+
+/* The opening waits for the font. If the script never runs, it shows itself after 2 seconds. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.intro, .settled) .hero-copy > * {
+    animation: appear 1ms 2s both;
+  }
+
+  .intro .hero-lead {
+    animation: arrive 500ms ease-out 420ms both;
+  }
+
+  .intro .hero-copy .actions {
+    animation: arrive 500ms ease-out 540ms both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes scuttle {
+  from {
+    transform: rotate(-9deg);
+  }
+
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes wiggle {
+  25% {
+    transform: rotate(-14deg);
+  }
+
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes nudge {
+  from {
+    box-shadow: 0 0 0 0 rgb(20 40 107 / 45%);
+  }
+
+  to {
+    box-shadow: 0 0 0 0.8rem rgb(20 40 107 / 0%);
+  }
+}
+
+@keyframes ping {
+  from {
+    opacity: 0.6;
+    transform: scale(0.1);
+  }
+
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes bounce {
+  30% {
+    transform: translateY(-0.3rem);
+  }
+}
+
+@media print {
+  .motion h2.is-waiting {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -727,6 +1411,7 @@ button {
   *,
   *::before,
   *::after {
+    animation: none !important;
     transition: none !important;
   }
 }

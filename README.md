@@ -7,7 +7,8 @@ A personalized, responsive portfolio website for Udit Kumar built with plain HTM
 - `index.html` - personalized page structure and content
 - `styles.css` - layout, color system, typography, responsiveness, and animation styles
 - `script.js` - contact form, copy email, current section highlighting, and portfolio assistant
-- `checks.js` - the "Test this page" runner: six live checks and the bugs visitors can plant
+- `checks.js` - the "Test this page" runner: six live checks, the box that shows what is being tested, and the bugs visitors can plant
+- `motion.js` - page animations, all skipped when the visitor asks for reduced motion
 - `assets/Udit_Kumar_SDET1.pdf` - downloadable resume linked from the website
 - `assets/favicon.svg` - favicon used in browsers and deployment previews
 - `data/portfolio-context.json` - grounded portfolio facts used by the assistant
@@ -49,6 +50,6 @@ A personalized, responsive portfolio website for Udit Kumar built with plain HTM
 
 ## Notes
 
-- When you change `styles.css`, `script.js` or `checks.js`, raise the `?v=` number in the HTML files so returning visitors get the new version.
+- When you change `styles.css`, `script.js`, `motion.js` or `checks.js`, raise the `?v=` number in the HTML files so returning visitors get the new version.
 - The contact form is configured for Netlify Forms and falls back to opening the visitor's email app if hosted form submission is unavailable.
 - Google Fonts are loaded from the web, so an internet connection helps the typography look exactly as designed.

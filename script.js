@@ -42,6 +42,14 @@ if ("IntersectionObserver" in window) {
   sections.forEach((section) => sectionObserver.observe(section));
 }
 
+// The state drives the progress bar above the message.
+function setFormStatus(message, state) {
+  if (formStatus) {
+    formStatus.textContent = message;
+    formStatus.dataset.state = state;
+  }
+}
+
 if (contactForm) {
   const nameField = contactForm.elements.namedItem("name");
   const emailField = contactForm.elements.namedItem("email");
@@ -65,7 +73,7 @@ if (contactForm) {
     const message = messageField.value.trim();
 
     if (!message) {
-      formStatus.textContent = "Add a message before sending.";
+      setFormStatus("Add a message before sending.", "error");
       return;
     }
 
@@ -87,14 +95,15 @@ if (contactForm) {
 
     const fallbackMailto = () => {
       window.location.href = `mailto:${emailTarget}?subject=${subject}&body=${body}`;
-      formStatus.textContent = "The form couldn’t send, so your email app should open with this message. Send it from there.";
+      setFormStatus(
+        "The form couldn’t send, so your email app should open with this message. Send it from there.",
+        "error"
+      );
     };
 
     const encodedFormData = new URLSearchParams(new FormData(contactForm)).toString();
 
-    if (formStatus) {
-      formStatus.textContent = "Sending message…";
-    }
+    setFormStatus("Sending message…", "sending");
 
     if (submitButton instanceof HTMLButtonElement) {
       submitButton.disabled = true;
@@ -113,9 +122,7 @@ if (contactForm) {
         }
 
         contactForm.reset();
-        if (formStatus) {
-          formStatus.textContent = "Message sent. I’ll reply by email.";
-        }
+        setFormStatus("Message sent. I’ll reply by email.", "sent");
       })
       .catch(() => {
         fallbackMailto();
